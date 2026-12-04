@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Expense Tracker (INR ↔ MYR)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      padding: 20px;
+    }
+    .tracker {
+      position: relative;
+      max-width: 700px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    .india-flag {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      width: 48px;
+      height: 32px;
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 5px;
+    }
+    .input-group {
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .quick-converter {
+      background: #eef6ff;
+      border: 1px solid #cce3ff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin: 15px auto;
+      max-width: 480px;
+      text-align: center;
+    }
+    .quick-converter-title {
+      font-weight: bold;
+      font-size: 13px;
+      color: #0056b3;
+      margin-bottom: 8px;
+    }
+    .converter-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    .converter-box {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 4px;
+      flex: 1;
+      min-width: 0;
+    }
+    .converter-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: 5px 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .converter-box select {
+      border: none;
+      border-left: 1px solid #e2e8f0;
+      outline: none;
+      padding: 5px 4px;
+      background: transparent;
+      font-weight: 600;
+      font-size: 13px;
+      color: #0056b3;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #swapBtn {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 14px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+    #swapBtn:hover {
+      background: #0056b3;
+    }
+    .converter-result {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #475569;
+    }
+    select {
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      background: #fff;
+      font-family: inherit;
+    }
+    .budget-group {
+      background: #e9ecef;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 15px auto;
+      max-width: 480px;
+      text-align: center;
+    }
+    .budget-row {
+      margin: 6px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .budget-row label {
+      min-width: 145px;
+      text-align: right;
+    }
+    input {
+      padding: 8px;
+      margin: 5px;
+    }
+    input[type="text"] {
+      width: 200px;
+    }
+    input[type="number"] {
+      width: 130px;
+    }
+    button {
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 5px;
+      transition: all 0.2s ease;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 8px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    #totals {
+      margin-top: 15px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.7;
+    }
+    #dateDisplay {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 500;
+    }
+    #timeDisplay {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 16px;
+      color: #555;
+    }
+    .edit-btn {
+      background-color: transparent;
+      color: #ffc107;
+      border: 1px solid #ffc107;
+    }
+    .edit-btn:hover {
+      background-color: #ffc107;
+      color: white;
+    }
+    .del-btn {
+      background-color: transparent;
+      color: #dc3545;
+      border: 1px solid #dc3545;
+    }
+    .del-btn:hover {
+      background-color: #dc3545;
+      color: white;
+    }
+    #addBtn {
+      background-color: #007bff;
+      color: white;
+      border: none;
+    }
+    #addBtn:hover {
+      opacity: 0.9;
+    }
+    #saveBtn {
+      background-color: transparent;
+      color: #28a745;
+      border: 1px solid #28a745;
+      display: block;
+      margin: 20px auto 0;
+    }
+    #saveBtn:hover {
+      background-color: #28a745;
+      color: white;
+    }
+    #clearBtn {
+      background-color: #6c757d;
+      color: white;
+      border: none;
+    }
+    #clearBtn:hover {
+      opacity: 0.9;
+    }
+    #conversionGroup {
+      text-align: center;
+      margin-top: 10px;
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .rate-row {
+      margin: 5px 0;
+    }
+    #rateStatus {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+    .negative-budget {
+      color: #dc3545 !important;
+    }
+    .positive-budget {
+      color: #28a745;
+    }
+  </style>
+</head>
+<body>
+
+<div class="tracker">
+  <!-- India Flag at Top Left Hand Corner -->
+  <div class="india-flag" title="India">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="100%" height="100%">
+      <rect width="900" height="200" fill="#FF9933"/>
+      <rect y="200" width="900" height="200" fill="#FFFFFF"/>
+      <rect y="400" width="900" height="200" fill="#138808"/>
+      <g transform="translate(450,300)">
+        <circle r="90" fill="none" stroke="#000080" stroke-width="10"/>
+        <circle r="16" fill="#000080"/>
+        <g id="spokes" stroke="#000080" stroke-width="4">
+          <line y1="-90" y2="90"/>
+          <line y1="-90" y2="90" transform="rotate(15)"/>
+          <line y1="-90" y2="90" transform="rotate(30)"/>
+          <line y1="-90" y2="90" transform="rotate(45)"/>
+          <line y1="-90" y2="90" transform="rotate(60)"/>
+          <line y1="-90" y2="90" transform="rotate(75)"/>
+          <line y1="-90" y2="90" transform="rotate(90)"/>
+          <line y1="-90" y2="90" transform="rotate(105)"/>
+          <line y1="-90" y2="90" transform="rotate(120)"/>
+          <line y1="-90" y2="90" transform="rotate(135)"/>
+          <line y1="-90" y2="90" transform="rotate(150)"/>
+          <line y1="-90" y2="90" transform="rotate(165)"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <h2>Daily Expense Tracker</h2>
+  <div id="dateDisplay">Loading date...</div>
+  <div id="timeDisplay">Loading time...</div>
+
+  <!-- Compact Single-Line Two-Way Currency Converter -->
+  <div class="quick-converter">
+    <div class="quick-converter-title">💱 Quick Currency Converter</div>
+    <div class="converter-controls">
+      <div class="converter-box">
+        <input type="number" id="convAmountLeft" value="1" min="0" step="any" oninput="convertLeftToRight()" />
+        <select id="convCurrencyLeft" onchange="convertLeftToRight()">
+          <option value="MYR" selected>MYR</option>
+          <option value="INR">INR</option>
+          <option value="USD">USD</option>
+          <option value="SGD">SGD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+          <option value="THB">THB</option>
+          <option value="IDR">IDR</option>
+          <option value="JPY">JPY</option>
+          <option value="AUD">AUD</option>
+        </select>
+      </div>
+
+      <button id="swapBtn" type="button" onclick="swapConverterCurrencies()" title="Swap Currencies">⇄</button>
+
+      <div class="converter-box">
+        <input type="number" id="convAmountRight" value="22.19" min="0" step="any" oninput="convertRightToLeft()" />
+        <select id="convCurrencyRight" onchange="convertLeftToRight()">
+          <option value="MYR">MYR</option>
+          <option value="INR" selected>INR</option>
+          <option value="USD">USD</option>
+          <option value="SGD">SGD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+          <option value="THB">THB</option>
+          <option value="IDR">IDR</option>
+          <option value="JPY">JPY</option>
+          <option value="AUD">AUD</option>
+        </select>
+      </div>
+    </div>
+    <div class="converter-result" id="quickConverterRateInfo">1 MYR = 22.1900 INR</div>
+  </div>
+
+  <div class="budget-group">
+    <div class="budget-row">
+      <label for="budgetInputINR"><strong>Set Budget (INR):</strong></label>
+      <input type="number" id="budgetInputINR" placeholder="Budget in INR" value="0" oninput="syncBudgetFromINR(); updateTotals(); manualSave();" />
+    </div>
+    <div class="budget-row">
+      <label for="budgetInputMYR"><strong>Set Budget (MYR):</strong></label>
+      <input type="number" id="budgetInputMYR" placeholder="Budget in MYR" value="0" oninput="syncBudgetFromMYR(); updateTotals(); manualSave();" />
+    </div>
+  </div>
+
+  <div class="input-group">
+    <input type="text" id="category" placeholder="Item" />
+    <input type="number" id="amount" placeholder="Amount (INR)" />
+    <button id="addBtn" onclick="addExpense()">Add</button>
+    <button id="clearBtn" onclick="clearTotals()">Clear</button>
+  </div>
+
+  <div id="conversionGroup">
+    <div class="rate-row">
+      Conversion Rate (INR → MYR): 
+      <input type="number" id="inrToMyrInput" step="0.0001" value="0.0451" oninput="syncFromInrRate(); syncBudgetFromINR(); updateTable(); updateTotals(); convertLeftToRight(); manualSave();" />
+    </div>
+    <div class="rate-row">
+      Reverse Rate (MYR → INR): 
+      <input type="number" id="myrToInrInput" step="0.01" value="22.19" oninput="syncFromMyrRate(); syncBudgetFromINR(); updateTable(); updateTotals(); convertLeftToRight(); manualSave();" />
+    </div>
+    <div id="rateStatus">Checking live exchange rate...</div>
+  </div>
+
+  <table id="expenseTable">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Amount (INR)</th>
+        <th>Converted (MYR)</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div id="totals">
+    Total INR: ₹<span id="totalINR">0.00</span><br/>
+    Total MYR: RM<span id="totalMYR">0.00</span><br/>
+    <div id="budgetDisplayWrapper" class="positive-budget">
+      Remaining Budget: ₹<span id="remainingBudgetINR">0.00</span> (RM<span id="remainingBudgetMYR">0.00</span>)
+    </div>
+  </div>
+
+  <button id="saveBtn" onclick="downloadTXT()">💾 </button>
+</div>
+
+<script>
+  const OFFLINE_INR_TO_MYR = 0.0451;
+  const OFFLINE_MYR_TO_INR = 22.19;
+
+  // Baseline offline rates relative to 1 MYR
+  let myrRates = {
+    MYR: 1,
+    INR: 22.19,
+    USD: 0.225,
+    SGD: 0.302,
+    EUR: 0.208,
+    GBP: 0.177,
+    THB: 7.72,
+    IDR: 3580.0,
+    JPY: 34.5,
+    AUD: 0.345
+  };
+
+  let totalINR = 0;
+  let expenseList = [];
+  let editIndex = null;
+  let todayStr = "";
+
+  // 1. INDIA TIME & DATE SETUP (IST - Asia/Kolkata)
+  const indiaDateFormatter = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'long',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+
+  const indiaTimeFormatter = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
+  
+  function updateClockDisplays() {
+    const now = new Date();
+    todayStr = indiaDateFormatter.format(now);
+    document.getElementById("dateDisplay").textContent = "Date (India): " + todayStr;
+    document.getElementById("timeDisplay").textContent = "Time (India): " + indiaTimeFormatter.format(now);
+  }
+  
+  updateClockDisplays();
+  setInterval(updateClockDisplays, 1000);
+
+  function getRateFromMYR(currency) {
+    if (currency === "MYR") return 1;
+    if (currency === "INR") return getReverseRate();
+    return myrRates[currency] || 1;
+  }
+
+  function convertLeftToRight() {
+    const leftVal = parseFloat(document.getElementById("convAmountLeft").value);
+    const leftCurr = document.getElementById("convCurrencyLeft").value;
+    const rightCurr = document.getElementById("convCurrencyRight").value;
+
+    const rateLeft = getRateFromMYR(leftCurr);
+    const rateRight = getRateFromMYR(rightCurr);
+    const crossRate = rateRight / rateLeft;
+
+    document.getElementById("quickConverterRateInfo").textContent = `1 ${leftCurr} = ${crossRate.toFixed(4)} ${rightCurr}`;
+
+    if (!isNaN(leftVal)) {
+      document.getElementById("convAmountRight").value = (leftVal * crossRate).toFixed(2);
+    } else {
+      document.getElementById("convAmountRight").value = "";
+    }
+  }
+
+  function convertRightToLeft() {
+    const rightVal = parseFloat(document.getElementById("convAmountRight").value);
+    const leftCurr = document.getElementById("convCurrencyLeft").value;
+    const rightCurr = document.getElementById("convCurrencyRight").value;
+
+    const rateLeft = getRateFromMYR(leftCurr);
+    const rateRight = getRateFromMYR(rightCurr);
+    const reverseCrossRate = rateLeft / rateRight;
+
+    if (!isNaN(rightVal)) {
+      document.getElementById("convAmountLeft").value = (rightVal * reverseCrossRate).toFixed(2);
+    } else {
+      document.getElementById("convAmountLeft").value = "";
+    }
+  }
+
+  function swapConverterCurrencies() {
+    const leftSelect = document.getElementById("convCurrencyLeft");
+    const rightSelect = document.getElementById("convCurrencyRight");
+    const temp = leftSelect.value;
+    leftSelect.value = rightSelect.value;
+    rightSelect.value = temp;
+    convertLeftToRight();
+  }
+
+  function syncFromInrRate() {
+    const inrRate = parseFloat(document.getElementById("inrToMyrInput").value);
+    if (!isNaN(inrRate) && inrRate > 0) {
+      const reverse = (1 / inrRate).toFixed(2);
+      document.getElementById("myrToInrInput").value = reverse;
+      myrRates.INR = parseFloat(reverse);
+    }
+  }
+
+  function syncFromMyrRate() {
+    const myrRate = parseFloat(document.getElementById("myrToInrInput").value);
+    if (!isNaN(myrRate) && myrRate > 0) {
+      document.getElementById("inrToMyrInput").value = (1 / myrRate).toFixed(4);
+      myrRates.INR = myrRate;
+    }
+  }
+
+  function getConversionRate() {
+    const rate = parseFloat(document.getElementById("inrToMyrInput").value);
+    return (!isNaN(rate) && rate > 0) ? rate : OFFLINE_INR_TO_MYR;
+  }
+
+  function getReverseRate() {
+    const rate = parseFloat(document.getElementById("myrToInrInput").value);
+    return (!isNaN(rate) && rate > 0) ? rate : OFFLINE_MYR_TO_INR;
+  }
+
+  function syncBudgetFromINR() {
+    const inrBudget = parseFloat(document.getElementById("budgetInputINR").value);
+    const rate = getConversionRate();
+    if (!isNaN(inrBudget)) {
+      document.getElementById("budgetInputMYR").value = (inrBudget * rate).toFixed(2);
+    } else {
+      document.getElementById("budgetInputMYR").value = "";
+    }
+  }
+
+  function syncBudgetFromMYR() {
+    const myrBudget = parseFloat(document.getElementById("budgetInputMYR").value);
+    const reverseRate = getReverseRate();
+    if (!isNaN(myrBudget)) {
+      document.getElementById("budgetInputINR").value = (myrBudget * reverseRate).toFixed(2);
+    } else {
+      document.getElementById("budgetInputINR").value = "";
+    }
+  }
+
+  function fetchLiveExchangeRate() {
+    const statusEl = document.getElementById("rateStatus");
+    fetch('https://open.er-api.com/v6/latest/MYR')
+      .then(response => {
+        if (!response.ok) throw new Error('API Error');
+        return response.json();
+      })
+      .then(data => {
+        if (data && data.rates && data.rates.INR) {
+          Object.keys(myrRates).forEach(code => {
+            if (data.rates[code]) {
+              myrRates[code] = data.rates[code];
+            }
+          });
+          myrRates.MYR = 1;
+
+          const liveMyrToInr = data.rates.INR;
+          const liveInrToMyr = 1 / liveMyrToInr;
+
+          document.getElementById("inrToMyrInput").value = liveInrToMyr.toFixed(4);
+          document.getElementById("myrToInrInput").value = liveMyrToInr.toFixed(2);
+          
+          statusEl.textContent = "🟢 Live exchange rate active";
+          statusEl.style.color = "#28a745";
+
+          syncBudgetFromINR();
+          convertLeftToRight();
+          updateTable();
+          updateTotals();
+          manualSave();
+        }
+      })
+      .catch(() => {
+        statusEl.textContent = "🟠 Offline mode: Using saved / baseline rates";
+        statusEl.style.color = "#d97706";
+      });
+  }
+
+  function addExpense() {
+    const category = document.getElementById("category").value.trim();
+    const amount = parseFloat(document.getElementById("amount").value);
+
+    if (!category || isNaN(amount)) {
+      alert("Please enter valid item and amount.");
+      return;
+    }
+
+    if (editIndex !== null) {
+      totalINR -= expenseList[editIndex].amount;
+      expenseList[editIndex] = { category, amount };
+      editIndex = null;
+    } else {
+      expenseList.push({ category, amount });
+    }
+
+    totalINR += amount;
+    updateTable();
+    updateTotals();
+    manualSave();
+    clearInputs();
+  }
+
+  function clearInputs() {
+    document.getElementById("category").value = "";
+    document.getElementById("amount").value = "";
+    editIndex = null;
+  }
+
+  function clearTotals() {
+    expenseList = expenseList.map(item => ({ category: item.category, amount: 0 }));
+    totalINR = 0;
+    updateTable();
+    updateTotals();
+    manualSave();
+  }
+
+  function updateTable() {
+    const tbody = document.querySelector("#expenseTable tbody");
+    tbody.innerHTML = "";
+    const rate = getConversionRate();
+
+    expenseList.forEach((item, index) => {
+      const row = tbody.insertRow();
+      const converted = item.amount * rate;
+      row.innerHTML = `
+        <td>${item.category}</td>
+        <td>₹${item.amount.toFixed(2)}</td>
+        <td>RM${converted.toFixed(2)}</td>
+        <td>
+          <button class="edit-btn" onclick="editExpense(${index})">✏️</button>
+          <button class="del-btn" onclick="deleteExpense(${index})">🗑️</button>
+        </td>
+      `;
+    });
+  }
+
+  function editExpense(index) {
+    document.getElementById("category").value = expenseList[index].category;
+    document.getElementById("amount").value = expenseList[index].amount;
+    editIndex = index;
+  }
+
+  function deleteExpense(index) {
+    totalINR -= expenseList[index].amount;
+    expenseList.splice(index, 1);
+    updateTable();
+    updateTotals();
+    manualSave();
+  }
+
+  function updateTotals() {
+    const rate = getConversionRate();
+    totalINR = expenseList.reduce((sum, item) => sum + item.amount, 0);
+    const totalMYR = totalINR * rate;
+    
+    document.getElementById("totalINR").textContent = totalINR.toFixed(2);
+    document.getElementById("totalMYR").textContent = totalMYR.toFixed(2);
+
+    const allocatedBudgetINR = parseFloat(document.getElementById("budgetInputINR").value) || 0;
+    const allocatedBudgetMYR = parseFloat(document.getElementById("budgetInputMYR").value) || 0;
+    
+    const remainingBudgetINR = allocatedBudgetINR - totalINR;
+    const remainingBudgetMYR = allocatedBudgetMYR - totalMYR;
+    
+    const budgetSpanINR = document.getElementById("remainingBudgetINR");
+    const budgetSpanMYR = document.getElementById("remainingBudgetMYR");
+    const budgetWrapper = document.getElementById("budgetDisplayWrapper");
+    
+    budgetSpanINR.textContent = remainingBudgetINR.toFixed(2);
+    budgetSpanMYR.textContent = remainingBudgetMYR.toFixed(2);
+    
+    if (remainingBudgetINR < 0) {
+      budgetWrapper.className = "negative-budget";
+    } else {
+      budgetWrapper.className = "positive-budget";
+    }
+  }
+
+  function manualSave() {
+    localStorage.setItem("indiaExpenseList", JSON.stringify(expenseList));
+    localStorage.setItem("inrToMyrRate", getConversionRate().toString());
+    localStorage.setItem("myrToInrRate", getReverseRate().toString());
+    localStorage.setItem("savedMyrRates", JSON.stringify(myrRates));
+    localStorage.setItem("indiaTotalBudgetINR", document.getElementById("budgetInputINR").value);
+    localStorage.setItem("indiaTotalBudgetMYR", document.getElementById("budgetInputMYR").value);
+  }
+
+  function downloadTXT() {
+    const inrToMyr = getConversionRate();
+    const myrToInr = getReverseRate();
+    const allocatedBudgetINR = parseFloat(document.getElementById("budgetInputINR").value) || 0;
+    const allocatedBudgetMYR = parseFloat(document.getElementById("budgetInputMYR").value) || 0;
+    const totalMYR = totalINR * inrToMyr;
+    const remainingBudgetINR = allocatedBudgetINR - totalINR;
+    const remainingBudgetMYR = allocatedBudgetMYR - totalMYR;
+    
+    let txtContent = `Daily Expense Tracker (India) - ${todayStr}\n\n`;
+    txtContent += `Conversion Rate: 1 INR = ${inrToMyr.toFixed(4)} MYR | 1 MYR = ${myrToInr.toFixed(2)} INR\n`;
+    txtContent += `Starting Budget: ₹${allocatedBudgetINR.toFixed(2)} (RM${allocatedBudgetMYR.toFixed(2)})\n\n`;
+    txtContent += `Item\t\tAmount (INR)\tConverted (MYR)\n`;
+    txtContent += `----\t\t------------\t---------------\n`;
+
+    expenseList.forEach(item => {
+      const converted = item.amount * inrToMyr;
+      txtContent += `${item.category}\t\t₹${item.amount.toFixed(2)}\t\tRM${converted.toFixed(2)}\n`;
+    });
+
+    txtContent += `\nTotal INR: ₹${totalINR.toFixed(2)}\n`;
+    txtContent += `Total MYR: RM${totalMYR.toFixed(2)}\n`;
+    txtContent += `Remaining Budget: ₹${remainingBudgetINR.toFixed(2)} (RM${remainingBudgetMYR.toFixed(2)})\n`;
+
+    const blob = new Blob([txtContent], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `India_Expenses_${todayStr.replace(/ /g, "_")}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function loadData() {
+    const savedExpenses = localStorage.getItem("indiaExpenseList");
+    const savedInrRate = localStorage.getItem("inrToMyrRate");
+    const savedMyrRate = localStorage.getItem("myrToInrRate");
+    const savedAllRates = localStorage.getItem("savedMyrRates");
+    const savedBudgetINR = localStorage.getItem("indiaTotalBudgetINR");
+    const savedBudgetMYR = localStorage.getItem("indiaTotalBudgetMYR");
+
+    if (savedExpenses) expenseList = JSON.parse(savedExpenses);
+    if (savedAllRates) myrRates = { ...myrRates, ...JSON.parse(savedAllRates) };
+    myrRates.MYR = 1;
+    
+    if (savedInrRate) {
+      document.getElementById("inrToMyrInput").value = parseFloat(savedInrRate).toFixed(4);
+    } else {
+      document.getElementById("inrToMyrInput").value = OFFLINE_INR_TO_MYR.toFixed(4);
+    }
+    if (savedMyrRate) {
+      document.getElementById("myrToInrInput").value = parseFloat(savedMyrRate).toFixed(2);
+    } else {
+      document.getElementById("myrToInrInput").value = OFFLINE_MYR_TO_INR.toFixed(2);
+    }
+    if (savedBudgetINR) {
+      document.getElementById("budgetInputINR").value = savedBudgetINR;
+      if (savedBudgetMYR) {
+        document.getElementById("budgetInputMYR").value = savedBudgetMYR;
+      } else {
+        syncBudgetFromINR();
+      }
+    }
+
+    convertLeftToRight();
+    updateTable();
+    updateTotals();
+
+    fetchLiveExchangeRate();
+  }
+
+  window.onload = loadData;
+</script>
+
+</body>
+</html>
