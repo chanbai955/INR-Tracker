@@ -41,65 +41,53 @@ jobs:
       - name: Enable Pinch-to-Zoom in Android WebView
         run: |
           MAIN_ACT="android/app/src/main/java/com/india/expensetracker/MainActivity.java"
-          cat << 'EOF' > "$MAIN_ACT"
-          package com.india.expensetracker;
-
-          import android.os.Bundle;
-          import android.webkit.WebSettings;
-          import com.getcapacitor.BridgeActivity;
-
-          public class MainActivity extends BridgeActivity {
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  if (this.bridge != null && this.bridge.getWebView() != null) {
-                      WebSettings settings = this.bridge.getWebView().getSettings();
-                      settings.setSupportZoom(true);
-                      settings.setBuiltInZoomControls(true);
-                      settings.setDisplayZoomControls(false);
-                  }
-              }
-          }
-          EOF
+          printf '%s\n' \
+            'package com.india.expensetracker;' \
+            '' \
+            'import android.os.Bundle;' \
+            'import android.webkit.WebSettings;' \
+            'import com.getcapacitor.BridgeActivity;' \
+            '' \
+            'public class MainActivity extends BridgeActivity {' \
+            '    @Override' \
+            '    public void onCreate(Bundle savedInstanceState) {' \
+            '        super.onCreate(savedInstanceState);' \
+            '        if (this.bridge != null && this.bridge.getWebView() != null) {' \
+            '            WebSettings settings = this.bridge.getWebView().getSettings();' \
+            '            settings.setSupportZoom(true);' \
+            '            settings.setBuiltInZoomControls(true);' \
+            '            settings.setDisplayZoomControls(false);' \
+            '        }' \
+            '    }' \
+            '}' > "$MAIN_ACT"
 
       - name: Generate Custom Currency Launcher Icons
         run: |
-          python3 - << 'EOF'
+          pip install pillow
+          python3 -c '
           import os, glob
           from PIL import Image, ImageDraw, ImageFont
 
           def make_icon(size, round_mask=False, foreground_only=False):
               img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
               draw = ImageDraw.Draw(img)
-
               if not foreground_only:
                   if round_mask:
                       draw.ellipse([0, 0, size - 1, size - 1], fill=(15, 23, 42, 255))
                   else:
                       r = int(size * 0.22)
                       draw.rounded_rectangle([0, 0, size - 1, size - 1], radius=r, fill=(15, 23, 42, 255))
-
-              # Inner currency badge circle
               pad = int(size * (0.24 if foreground_only else 0.14))
               draw.ellipse([pad, pad, size - pad, size - pad], fill=(37, 99, 235, 255), outline=(56, 189, 248, 255), width=max(2, size // 32))
-
-              # Gold coin accent ring
               cx, cy = size // 2, size // 2
-              # Draw ₹ and RM / swap symbol cleanly using geometric shapes + font
               try:
-                  font_lg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(size * (0.22 if foreground_only else 0.28)))
                   font_sm = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(size * (0.13 if foreground_only else 0.16)))
               except Exception:
-                  font_lg = ImageFont.load_default()
                   font_sm = ImageFont.load_default()
-
-              # Top text: ₹ ⇄ RM
               draw.text((cx, cy - int(size * 0.08)), "₹ ⇄ RM", fill=(255, 255, 255, 255), font=font_sm, anchor="mm")
-              # Bottom gold coin highlight bar
               bar_w = int(size * 0.34)
               bar_h = max(3, int(size * 0.045))
               draw.rounded_rectangle([cx - bar_w // 2, cy + int(size * 0.08), cx + bar_w // 2, cy + int(size * 0.08) + bar_h], radius=bar_h // 2, fill=(250, 204, 21, 255))
-
               return img
 
           res_dir = "android/app/src/main/res"
@@ -107,17 +95,14 @@ jobs:
               with Image.open(path) as existing:
                   w, h = existing.size
               fname = os.path.basename(path)
-              is_round = "round" in fname
-              is_fg = "foreground" in fname
-              icon = make_icon(w, round_mask=is_round, foreground_only=is_fg)
+              icon = make_icon(w, round_mask=("round" in fname), foreground_only=("foreground" in fname))
               icon.save(path, "PNG")
 
-          # Update adaptive icon background color to #0f172a
           bg_xml = f"{res_dir}/values/ic_launcher_background.xml"
           if os.path.exists(bg_xml):
               with open(bg_xml, "w") as f:
-                  f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0F172A</color>\n</resources>\n')
-          EOF
+                  f.write("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <color name=\"ic_launcher_background\">#0F172A</color>\n</resources>\n")
+          '
 
       - name: Build Debug APK
         run: |
