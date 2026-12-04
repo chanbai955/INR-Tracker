@@ -3,289 +3,607 @@
 <head>
   <meta charset="UTF-8">
   <title>Daily Expense Tracker (INR ↔ MYR)</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Expense Tracker">
+  <link rel="manifest" href="./manifest.json">
+  <link id="apple-icon" rel="apple-touch-icon">
   <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent-indigo: #4f46e5;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --warning: #f59e0b;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #f0f4f8;
-      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      padding: 12px;
+      padding-bottom: 36px;
+      line-height: 1.4;
     }
-    .tracker {
+
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Modern Header Card */
+    .header-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
       position: relative;
-      max-width: 700px;
-      margin: auto;
-      background: #fff;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-    }
-    .india-flag {
-      position: absolute;
-      top: 18px;
-      left: 18px;
-      width: 48px;
-      height: 32px;
-      border-radius: 4px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
       overflow: hidden;
     }
-    h2 {
-      text-align: center;
-      margin-bottom: 5px;
-    }
-    .input-group {
-      margin-bottom: 10px;
-      text-align: center;
-    }
-    .quick-converter {
-      background: #eef6ff;
-      border: 1px solid #cce3ff;
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin: 15px auto;
-      max-width: 480px;
-      text-align: center;
-    }
-    .quick-converter-title {
-      font-weight: bold;
-      font-size: 13px;
-      color: #0056b3;
-      margin-bottom: 8px;
-    }
-    .converter-controls {
+
+    .header-top {
       display: flex;
-      justify-content: center;
       align-items: center;
-      flex-wrap: nowrap;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .india-flag {
+      width: 40px;
+      height: 27px;
+      border-radius: 5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .header-titles h1 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .header-titles p {
+      font-size: 11px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 600;
+    }
+
+    .clock-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: #e2e8f0;
+      backdrop-filter: blur(4px);
+    }
+
+    .clock-bar span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Card Base */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
       gap: 6px;
     }
-    .converter-box {
+
+    /* Quick Currency Converter */
+    .converter-row {
       display: flex;
-      align-items: center;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 2px 4px;
-      flex: 1;
-      min-width: 0;
-    }
-    .converter-box input {
-      border: none;
-      outline: none;
-      width: 100%;
-      min-width: 0;
-      margin: 0;
-      padding: 5px 6px;
-      font-weight: 600;
-      font-size: 14px;
-    }
-    .converter-box select {
-      border: none;
-      border-left: 1px solid #e2e8f0;
-      outline: none;
-      padding: 5px 4px;
-      background: transparent;
-      font-weight: 600;
-      font-size: 13px;
-      color: #0056b3;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    #swapBtn {
-      background: #007bff;
-      color: #fff;
-      border: none;
-      padding: 5px 9px;
-      border-radius: 6px;
-      font-size: 14px;
-      margin: 0;
-      flex-shrink: 0;
-    }
-    #swapBtn:hover {
-      background: #0056b3;
-    }
-    .converter-result {
-      margin-top: 6px;
-      font-size: 12px;
-      color: #475569;
-    }
-    select {
-      padding: 8px;
-      border-radius: 4px;
-      border: 1px solid #ccc;
-      background: #fff;
-      font-family: inherit;
-    }
-    .budget-group {
-      background: #e9ecef;
-      padding: 12px;
-      border-radius: 8px;
-      margin: 15px auto;
-      max-width: 480px;
-      text-align: center;
-    }
-    .budget-row {
-      margin: 6px 0;
-      display: flex;
-      justify-content: center;
       align-items: center;
       gap: 8px;
-    }
-    .budget-row label {
-      min-width: 145px;
-      text-align: right;
-    }
-    input {
-      padding: 8px;
-      margin: 5px;
-    }
-    input[type="text"] {
-      width: 200px;
-    }
-    input[type="number"] {
-      width: 130px;
-    }
-    button {
-      padding: 8px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      margin: 5px;
-      transition: all 0.2s ease;
-    }
-    table {
       width: 100%;
-      border-collapse: collapse;
-      margin-top: 15px;
     }
-    th, td {
-      padding: 8px;
-      border: 1px solid #ddd;
-      text-align: center;
+
+    .currency-pill {
+      display: flex;
+      align-items: center;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 4px 8px;
+      flex: 1;
+      min-width: 0;
+      transition: border-color 0.2s;
     }
-    #totals {
-      margin-top: 15px;
-      font-weight: bold;
-      text-align: center;
-      line-height: 1.7;
+
+    .currency-pill:focus-within {
+      border-color: var(--primary);
+      background: #ffffff;
     }
-    #dateDisplay {
+
+    .currency-pill input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      min-width: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      padding: 6px 2px;
+    }
+
+    .currency-pill select {
+      border: none;
+      border-left: 1px solid var(--border-light);
+      background: transparent;
+      outline: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      padding: 4px 0 4px 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .swap-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .swap-btn:active {
+      transform: rotate(180deg) scale(0.95);
+    }
+
+    .rate-caption {
       text-align: center;
-      font-size: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
       font-weight: 500;
     }
-    #timeDisplay {
-      text-align: center;
-      margin-bottom: 20px;
-      font-size: 16px;
-      color: #555;
+
+    /* Budget Grid (Prevents Overflow on Mobile) */
+    .budget-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
-    .edit-btn {
-      background-color: transparent;
-      color: #ffc107;
-      border: 1px solid #ffc107;
+
+    .input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
     }
-    .edit-btn:hover {
-      background-color: #ffc107;
-      color: white;
+
+    .input-box label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
     }
-    .del-btn {
-      background-color: transparent;
-      color: #dc3545;
-      border: 1px solid #dc3545;
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0 10px;
+      transition: border-color 0.2s, background 0.2s;
     }
-    .del-btn:hover {
-      background-color: #dc3545;
-      color: white;
+
+    .input-wrapper:focus-within {
+      border-color: var(--primary);
+      background: #ffffff;
     }
-    #addBtn {
-      background-color: #007bff;
-      color: white;
+
+    .input-prefix {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
+    .input-wrapper input {
       border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      min-width: 0;
+      padding: 10px 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
     }
-    #addBtn:hover {
-      opacity: 0.9;
+
+    /* Summary Dashboard Card */
+    .summary-card {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
     }
-    #saveBtn {
-      background-color: transparent;
-      color: #28a745;
-      border: 1px solid #28a745;
-      display: block;
-      margin: 20px auto 0;
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
     }
-    #saveBtn:hover {
-      background-color: #28a745;
-      color: white;
-    }
-    #clearBtn {
-      background-color: #6c757d;
-      color: white;
-      border: none;
-    }
-    #clearBtn:hover {
-      opacity: 0.9;
-    }
-    #conversionGroup {
-      text-align: center;
-      margin-top: 10px;
-      background: #f8f9fa;
-      padding: 10px;
-      border-radius: 8px;
-    }
-    .rate-row {
-      margin: 5px 0;
-    }
-    #rateStatus {
+
+    .summary-label {
       font-size: 12px;
-      color: #666;
-      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 600;
     }
-    .negative-budget {
-      color: #dc3545 !important;
+
+    .summary-main-val {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-top: 2px;
     }
-    .positive-budget {
-      color: #28a745;
+
+    .summary-sub-val {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 600;
+    }
+
+    .budget-pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .budget-pill.over-budget {
+      background: rgba(239, 68, 68, 0.9);
+      color: #ffffff;
+    }
+
+    /* Add Expense Form */
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      flex: 2;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #475569;
+      flex: 1;
+    }
+
+    /* Exchange Rates Settings */
+    .rates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .status-badge.live {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-badge.offline {
+      background: #fffbeb;
+      color: var(--warning);
+    }
+
+    /* Modern Expense List (Replaces Overflowing Table) */
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: #f8fafc;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-light);
+    }
+
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      gap: 10px;
+    }
+
+    .expense-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .expense-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .expense-amounts {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .amt-inr {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .amt-myr {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .expense-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .icon-btn.edit {
+      color: #d97706;
+    }
+
+    .icon-btn.del {
+      color: #dc2626;
+    }
+
+    /* Footer Action */
+    .footer-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-export {
+      width: 100%;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
     }
   </style>
 </head>
 <body>
 
-<div class="tracker">
-  <!-- India Flag at Top Left Hand Corner -->
-  <div class="india-flag" title="India">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="100%" height="100%">
-      <rect width="900" height="200" fill="#FF9933"/>
-      <rect y="200" width="900" height="200" fill="#FFFFFF"/>
-      <rect y="400" width="900" height="200" fill="#138808"/>
-      <g transform="translate(450,300)">
-        <circle r="90" fill="none" stroke="#000080" stroke-width="10"/>
-        <circle r="16" fill="#000080"/>
-        <g id="spokes" stroke="#000080" stroke-width="4">
-          <line y1="-90" y2="90"/>
-          <line y1="-90" y2="90" transform="rotate(15)"/>
-          <line y1="-90" y2="90" transform="rotate(30)"/>
-          <line y1="-90" y2="90" transform="rotate(45)"/>
-          <line y1="-90" y2="90" transform="rotate(60)"/>
-          <line y1="-90" y2="90" transform="rotate(75)"/>
-          <line y1="-90" y2="90" transform="rotate(90)"/>
-          <line y1="-90" y2="90" transform="rotate(105)"/>
-          <line y1="-90" y2="90" transform="rotate(120)"/>
-          <line y1="-90" y2="90" transform="rotate(135)"/>
-          <line y1="-90" y2="90" transform="rotate(150)"/>
-          <line y1="-90" y2="90" transform="rotate(165)"/>
-        </g>
-      </g>
-    </svg>
+<div class="app-container">
+  <!-- Header Card -->
+  <div class="header-card">
+    <div class="header-top">
+      <div class="india-flag" title="India">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="100%" height="100%">
+          <rect width="900" height="200" fill="#FF9933"/>
+          <rect y="200" width="900" height="200" fill="#FFFFFF"/>
+          <rect y="400" width="900" height="200" fill="#138808"/>
+          <g transform="translate(450,300)">
+            <circle r="90" fill="none" stroke="#000080" stroke-width="10"/>
+            <circle r="16" fill="#000080"/>
+            <g stroke="#000080" stroke-width="4">
+              <line y1="-90" y2="90"/>
+              <line y1="-90" y2="90" transform="rotate(15)"/>
+              <line y1="-90" y2="90" transform="rotate(30)"/>
+              <line y1="-90" y2="90" transform="rotate(45)"/>
+              <line y1="-90" y2="90" transform="rotate(60)"/>
+              <line y1="-90" y2="90" transform="rotate(75)"/>
+              <line y1="-90" y2="90" transform="rotate(90)"/>
+              <line y1="-90" y2="90" transform="rotate(105)"/>
+              <line y1="-90" y2="90" transform="rotate(120)"/>
+              <line y1="-90" y2="90" transform="rotate(135)"/>
+              <line y1="-90" y2="90" transform="rotate(150)"/>
+              <line y1="-90" y2="90" transform="rotate(165)"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="header-titles">
+        <h1>Daily Expense Tracker</h1>
+        <p>India (IST) • INR ↔ MYR</p>
+      </div>
+    </div>
+    <div class="clock-bar">
+      <span id="dateDisplay">📅 Loading...</span>
+      <span id="timeDisplay">🕒 Loading...</span>
+    </div>
   </div>
 
-  <h2>Daily Expense Tracker</h2>
-  <div id="dateDisplay">Loading date...</div>
-  <div id="timeDisplay">Loading time...</div>
+  <!-- Summary Card -->
+  <div class="summary-card">
+    <div class="summary-top">
+      <div>
+        <div class="summary-label">Total Spent Today</div>
+        <div class="summary-main-val">₹<span id="totalINR">0.00</span></div>
+      </div>
+      <div style="text-align: right;">
+        <div class="summary-label">In Ringgit</div>
+        <div class="summary-sub-val" style="font-size: 20px; margin-top: 4px;">RM<span id="totalMYR">0.00</span></div>
+      </div>
+    </div>
+    <div class="budget-pill" id="budgetDisplayWrapper">
+      <span>Remaining Budget</span>
+      <span>₹<span id="remainingBudgetINR">0.00</span> (RM<span id="remainingBudgetMYR">0.00</span>)</span>
+    </div>
+  </div>
 
-  <!-- Compact Single-Line Two-Way Currency Converter -->
-  <div class="quick-converter">
-    <div class="quick-converter-title">💱 Quick Currency Converter</div>
-    <div class="converter-controls">
-      <div class="converter-box">
+  <!-- Quick Two-Way Currency Converter -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">💱 Quick Converter</div>
+      <span class="status-badge" id="rateStatus">Checking...</span>
+    </div>
+    <div class="converter-row">
+      <div class="currency-pill">
         <input type="number" id="convAmountLeft" value="1" min="0" step="any" oninput="convertLeftToRight()" />
         <select id="convCurrencyLeft" onchange="convertLeftToRight()">
           <option value="MYR" selected>MYR</option>
@@ -301,9 +619,9 @@
         </select>
       </div>
 
-      <button id="swapBtn" type="button" onclick="swapConverterCurrencies()" title="Swap Currencies">⇄</button>
+      <button class="swap-btn" type="button" onclick="swapConverterCurrencies()" title="Swap Currencies">⇄</button>
 
-      <div class="converter-box">
+      <div class="currency-pill">
         <input type="number" id="convAmountRight" value="22.19" min="0" step="any" oninput="convertRightToLeft()" />
         <select id="convCurrencyRight" onchange="convertLeftToRight()">
           <option value="MYR">MYR</option>
@@ -319,67 +637,97 @@
         </select>
       </div>
     </div>
-    <div class="converter-result" id="quickConverterRateInfo">1 MYR = 22.1900 INR</div>
+    <div class="rate-caption" id="quickConverterRateInfo">1 MYR = 22.1900 INR</div>
   </div>
 
-  <div class="budget-group">
-    <div class="budget-row">
-      <label for="budgetInputINR"><strong>Set Budget (INR):</strong></label>
-      <input type="number" id="budgetInputINR" placeholder="Budget in INR" value="0" oninput="syncBudgetFromINR(); updateTotals(); manualSave();" />
+  <!-- Daily Budget Card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🎯 Daily Budget</div>
     </div>
-    <div class="budget-row">
-      <label for="budgetInputMYR"><strong>Set Budget (MYR):</strong></label>
-      <input type="number" id="budgetInputMYR" placeholder="Budget in MYR" value="0" oninput="syncBudgetFromMYR(); updateTotals(); manualSave();" />
-    </div>
-  </div>
-
-  <div class="input-group">
-    <input type="text" id="category" placeholder="Item" />
-    <input type="number" id="amount" placeholder="Amount (INR)" />
-    <button id="addBtn" onclick="addExpense()">Add</button>
-    <button id="clearBtn" onclick="clearTotals()">Clear</button>
-  </div>
-
-  <div id="conversionGroup">
-    <div class="rate-row">
-      Conversion Rate (INR → MYR): 
-      <input type="number" id="inrToMyrInput" step="0.0001" value="0.0451" oninput="syncFromInrRate(); syncBudgetFromINR(); updateTable(); updateTotals(); convertLeftToRight(); manualSave();" />
-    </div>
-    <div class="rate-row">
-      Reverse Rate (MYR → INR): 
-      <input type="number" id="myrToInrInput" step="0.01" value="22.19" oninput="syncFromMyrRate(); syncBudgetFromINR(); updateTable(); updateTotals(); convertLeftToRight(); manualSave();" />
-    </div>
-    <div id="rateStatus">Checking live exchange rate...</div>
-  </div>
-
-  <table id="expenseTable">
-    <thead>
-      <tr>
-        <th>Item</th>
-        <th>Amount (INR)</th>
-        <th>Converted (MYR)</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-
-  <div id="totals">
-    Total INR: ₹<span id="totalINR">0.00</span><br/>
-    Total MYR: RM<span id="totalMYR">0.00</span><br/>
-    <div id="budgetDisplayWrapper" class="positive-budget">
-      Remaining Budget: ₹<span id="remainingBudgetINR">0.00</span> (RM<span id="remainingBudgetMYR">0.00</span>)
+    <div class="budget-grid">
+      <div class="input-box">
+        <label for="budgetInputINR">Budget (INR)</label>
+        <div class="input-wrapper">
+          <span class="input-prefix">₹</span>
+          <input type="number" id="budgetInputINR" placeholder="0" value="0" oninput="syncBudgetFromINR(); updateTotals(); manualSave();" />
+        </div>
+      </div>
+      <div class="input-box">
+        <label for="budgetInputMYR">Budget (MYR)</label>
+        <div class="input-wrapper">
+          <span class="input-prefix">RM</span>
+          <input type="number" id="budgetInputMYR" placeholder="0.00" value="0" oninput="syncBudgetFromMYR(); updateTotals(); manualSave();" />
+        </div>
+      </div>
     </div>
   </div>
 
-  <button id="saveBtn" onclick="downloadTXT()">💾 </button>
+  <!-- Add Expense Card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">➕ Add Expense</div>
+    </div>
+    <div class="add-form">
+      <div class="form-row">
+        <input type="text" id="category" class="form-input" placeholder="Item name (e.g., Lunch, Auto, Coffee)" />
+      </div>
+      <div class="form-row">
+        <input type="number" id="amount" class="form-input" placeholder="Amount in INR (₹)" />
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="addBtn" onclick="addExpense()">Add Expense</button>
+        <button class="btn btn-secondary" id="clearBtn" onclick="clearTotals()">Reset ₹0</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expenses List Card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🧾 Today's Expenses</div>
+      <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;" id="itemCount">0 items</span>
+    </div>
+    <div class="expense-list" id="expenseListContainer">
+      <div class="empty-state">No expenses added yet. Add your first item above!</div>
+    </div>
+  </div>
+
+  <!-- Exchange Rate Settings Card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⚙️ Exchange Rates (Editable)</div>
+    </div>
+    <div class="rates-grid">
+      <div class="input-box">
+        <label for="inrToMyrInput">1 INR → MYR</label>
+        <div class="input-wrapper">
+          <span class="input-prefix">RM</span>
+          <input type="number" id="inrToMyrInput" step="0.0001" value="0.0451" oninput="syncFromInrRate(); syncBudgetFromINR(); updateTable(); updateTotals(); convertLeftToRight(); manualSave();" />
+        </div>
+      </div>
+      <div class="input-box">
+        <label for="myrToInrInput">1 MYR → INR</label>
+        <div class="input-wrapper">
+          <span class="input-prefix">₹</span>
+          <input type="number" id="myrToInrInput" step="0.01" value="22.19" oninput="syncFromMyrRate(); syncBudgetFromINR(); updateTable(); updateTotals(); convertLeftToRight(); manualSave();" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Button -->
+  <div class="footer-actions">
+    <button class="btn-export" id="saveBtn" onclick="downloadTXT()">
+      <span>💾 Download Daily Report (.TXT)</span>
+    </button>
+  </div>
 </div>
 
 <script>
   const OFFLINE_INR_TO_MYR = 0.0451;
   const OFFLINE_MYR_TO_INR = 22.19;
 
-  // Baseline offline rates relative to 1 MYR
   let myrRates = {
     MYR: 1,
     INR: 22.19,
@@ -398,10 +746,10 @@
   let editIndex = null;
   let todayStr = "";
 
-  // 1. INDIA TIME & DATE SETUP (IST - Asia/Kolkata)
+  // India Date & Time (IST)
   const indiaDateFormatter = new Intl.DateTimeFormat('en-IN', {
     timeZone: 'Asia/Kolkata',
-    weekday: 'long',
+    weekday: 'short',
     year: 'numeric',
     month: 'short',
     day: 'numeric'
@@ -418,8 +766,8 @@
   function updateClockDisplays() {
     const now = new Date();
     todayStr = indiaDateFormatter.format(now);
-    document.getElementById("dateDisplay").textContent = "Date (India): " + todayStr;
-    document.getElementById("timeDisplay").textContent = "Time (India): " + indiaTimeFormatter.format(now);
+    document.getElementById("dateDisplay").textContent = "📅 " + todayStr;
+    document.getElementById("timeDisplay").textContent = "🕒 " + indiaTimeFormatter.format(now);
   }
   
   updateClockDisplays();
@@ -543,8 +891,8 @@
           document.getElementById("inrToMyrInput").value = liveInrToMyr.toFixed(4);
           document.getElementById("myrToInrInput").value = liveMyrToInr.toFixed(2);
           
-          statusEl.textContent = "🟢 Live exchange rate active";
-          statusEl.style.color = "#28a745";
+          statusEl.textContent = "● Live Rate";
+          statusEl.className = "status-badge live";
 
           syncBudgetFromINR();
           convertLeftToRight();
@@ -554,8 +902,8 @@
         }
       })
       .catch(() => {
-        statusEl.textContent = "🟠 Offline mode: Using saved / baseline rates";
-        statusEl.style.color = "#d97706";
+        statusEl.textContent = "● Offline Rate";
+        statusEl.className = "status-badge offline";
       });
   }
 
@@ -569,14 +917,13 @@
     }
 
     if (editIndex !== null) {
-      totalINR -= expenseList[editIndex].amount;
       expenseList[editIndex] = { category, amount };
       editIndex = null;
+      document.getElementById("addBtn").textContent = "Add Expense";
     } else {
       expenseList.push({ category, amount });
     }
 
-    totalINR += amount;
     updateTable();
     updateTotals();
     manualSave();
@@ -587,6 +934,7 @@
     document.getElementById("category").value = "";
     document.getElementById("amount").value = "";
     editIndex = null;
+    document.getElementById("addBtn").textContent = "Add Expense";
   }
 
   function clearTotals() {
@@ -598,22 +946,36 @@
   }
 
   function updateTable() {
-    const tbody = document.querySelector("#expenseTable tbody");
-    tbody.innerHTML = "";
+    const container = document.getElementById("expenseListContainer");
+    const countEl = document.getElementById("itemCount");
     const rate = getConversionRate();
 
+    countEl.textContent = `${expenseList.length} ${expenseList.length === 1 ? 'item' : 'items'}`;
+
+    if (expenseList.length === 0) {
+      container.innerHTML = `<div class="empty-state">No expenses added yet. Add your first item above!</div>`;
+      return;
+    }
+
+    container.innerHTML = "";
     expenseList.forEach((item, index) => {
-      const row = tbody.insertRow();
       const converted = item.amount * rate;
-      row.innerHTML = `
-        <td>${item.category}</td>
-        <td>₹${item.amount.toFixed(2)}</td>
-        <td>RM${converted.toFixed(2)}</td>
-        <td>
-          <button class="edit-btn" onclick="editExpense(${index})">✏️</button>
-          <button class="del-btn" onclick="deleteExpense(${index})">🗑️</button>
-        </td>
+      const card = document.createElement("div");
+      card.className = "expense-item";
+      card.innerHTML = `
+        <div class="expense-info">
+          <div class="expense-name">${item.category}</div>
+          <div class="expense-amounts">
+            <span class="amt-inr">₹${item.amount.toFixed(2)}</span>
+            <span class="amt-myr">• RM${converted.toFixed(2)}</span>
+          </div>
+        </div>
+        <div class="expense-actions">
+          <button class="icon-btn edit" onclick="editExpense(${index})" title="Edit">✏️</button>
+          <button class="icon-btn del" onclick="deleteExpense(${index})" title="Delete">🗑️</button>
+        </div>
       `;
+      container.appendChild(card);
     });
   }
 
@@ -621,10 +983,11 @@
     document.getElementById("category").value = expenseList[index].category;
     document.getElementById("amount").value = expenseList[index].amount;
     editIndex = index;
+    document.getElementById("addBtn").textContent = "Update Item";
+    document.getElementById("category").focus();
   }
 
   function deleteExpense(index) {
-    totalINR -= expenseList[index].amount;
     expenseList.splice(index, 1);
     updateTable();
     updateTotals();
@@ -645,17 +1008,14 @@
     const remainingBudgetINR = allocatedBudgetINR - totalINR;
     const remainingBudgetMYR = allocatedBudgetMYR - totalMYR;
     
-    const budgetSpanINR = document.getElementById("remainingBudgetINR");
-    const budgetSpanMYR = document.getElementById("remainingBudgetMYR");
+    document.getElementById("remainingBudgetINR").textContent = remainingBudgetINR.toFixed(2);
+    document.getElementById("remainingBudgetMYR").textContent = remainingBudgetMYR.toFixed(2);
+    
     const budgetWrapper = document.getElementById("budgetDisplayWrapper");
-    
-    budgetSpanINR.textContent = remainingBudgetINR.toFixed(2);
-    budgetSpanMYR.textContent = remainingBudgetMYR.toFixed(2);
-    
     if (remainingBudgetINR < 0) {
-      budgetWrapper.className = "negative-budget";
+      budgetWrapper.className = "budget-pill over-budget";
     } else {
-      budgetWrapper.className = "positive-budget";
+      budgetWrapper.className = "budget-pill";
     }
   }
 
