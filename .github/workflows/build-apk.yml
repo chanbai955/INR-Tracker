@@ -38,13 +38,14 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Enable Pinch-to-Zoom in Android WebView
+      - name: Enable Pinch-to-Zoom and Native Close Bridge
         run: |
           MAIN_ACT="android/app/src/main/java/com/india/expensetracker/MainActivity.java"
           printf '%s\n' \
             'package com.india.expensetracker;' \
             '' \
             'import android.os.Bundle;' \
+            'import android.webkit.JavascriptInterface;' \
             'import android.webkit.WebSettings;' \
             'import com.getcapacitor.BridgeActivity;' \
             '' \
@@ -57,6 +58,12 @@ jobs:
             '            settings.setSupportZoom(true);' \
             '            settings.setBuiltInZoomControls(true);' \
             '            settings.setDisplayZoomControls(false);' \
+            '            this.bridge.getWebView().addJavascriptInterface(new Object() {' \
+            '                @JavascriptInterface' \
+            '                public void closeApp() {' \
+            '                    runOnUiThread(() -> finishAffinity());' \
+            '                }' \
+            '            }, "AndroidNative");' \
             '        }' \
             '    }' \
             '}' > "$MAIN_ACT"
