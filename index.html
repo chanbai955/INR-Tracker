@@ -320,6 +320,27 @@
       min-height: 110px;
     }
 
+    .list-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-clear-all {
+      background: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-clear-all:active {
+      transform: scale(0.95);
+    }
+
     .list {
       display: flex;
       flex-direction: column;
@@ -718,7 +739,10 @@
     <div class="card list-card">
       <div class="row-between">
         <span>Expenses</span>
-        <span id="itemCount">0</span>
+        <div class="list-header-right">
+          <span id="itemCount">0</span>
+          <button class="btn-clear-all" id="clearAllBtn" onclick="clearAllExpenses()" style="display:none;">Clear All</button>
+        </div>
       </div>
       <div class="list" id="expenseListContainer">
         <div class="empty">No expenses yet</div>
@@ -803,17 +827,14 @@
   // ==========================================
   function closeApp() {
     manualSave();
-    // 1. Call native MainActivity bridge injected in build-apk.yml
     if (window.AndroidNative && typeof window.AndroidNative.closeApp === "function") {
       window.AndroidNative.closeApp();
       return;
     }
-    // 2. Capacitor App plugin fallback
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
       window.Capacitor.Plugins.App.exitApp();
       return;
     }
-    // 3. Browser fallback
     window.close();
   }
 
@@ -1181,16 +1202,31 @@
     manualSave();
   }
 
+  function clearAllExpenses() {
+    if (expenseList.length === 0) return;
+    if (!confirm("Delete all expense items?")) return;
+    expenseList = [];
+    totalINR = 0;
+    clearInputs();
+    updateTable();
+    updateTotals();
+    manualSave();
+    showToast("Cleared all items");
+  }
+
   function updateTable() {
     const container = document.getElementById("expenseListContainer");
+    const clearAllBtn = document.getElementById("clearAllBtn");
     const rate = getConversionRate();
     document.getElementById("itemCount").textContent = expenseList.length;
 
     if (expenseList.length === 0) {
+      clearAllBtn.style.display = "none";
       container.innerHTML = `<div class="empty">No expenses yet</div>`;
       return;
     }
 
+    clearAllBtn.style.display = "inline-block";
     container.innerHTML = "";
     expenseList.forEach((item, index) => {
       const converted = item.amount * rate;
