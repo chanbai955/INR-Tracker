@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Expense Tracker">
   <link rel="manifest" href="./manifest.json">
+  <script src="./jspdf.umd.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -35,7 +36,7 @@
       background: #f8fafc;
     }
 
-    /* Sticky Top Zone: 1. Header, 2. Quick Converter, 3. Exchange Rate, 4. Budget Card */
+    /* Sticky Top Zone */
     .sticky-top {
       position: sticky;
       top: 0;
@@ -400,12 +401,12 @@
       cursor: pointer;
     }
 
-    /* Compact Icon Footer Bar: Save + View Saved Files + Close App */
+    /* Compact Icon Footer Bar: Save + PDF + View + Close */
     .footer-bar {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding-top: 2px;
     }
 
@@ -424,12 +425,21 @@
       transition: transform 0.1s, background 0.2s;
     }
 
+    .btn-icon-action.pdf-btn {
+      background: #e11d48;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      flex-direction: column;
+      gap: 1px;
+    }
+
     .btn-icon-action.secondary {
       background: #2563eb;
     }
 
     .btn-icon-action.danger {
-      background: #dc2626;
+      background: #475569;
     }
 
     .btn-icon-action:active {
@@ -472,6 +482,9 @@
       transition: opacity 0.25s, transform 0.25s;
       z-index: 200;
       white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .toast-banner.show {
@@ -479,7 +492,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Saved Files Modal */
+    /* Modal Backdrop */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -528,13 +541,54 @@
     }
 
     .modal-body {
-      padding: 10px;
+      padding: 12px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
+    /* PDF Choice Buttons */
+    .pdf-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .choice-card-btn {
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      transition: transform 0.1s, border-color 0.2s;
+    }
+
+    .choice-card-btn:active {
+      transform: scale(0.96);
+    }
+
+    .choice-card-btn.whatsapp {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .choice-card-btn.phone {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    /* Saved Files Cards */
     .saved-file-card {
       border: 1px solid #e2e8f0;
       background: #f8fafc;
@@ -603,7 +657,7 @@
 <body>
 
 <div class="app">
-  <!-- STICKY TOP: 1. Header, 2. Quick Converter, 3. Exchange Rate, 4. Budget Card -->
+  <!-- STICKY TOP -->
   <div class="sticky-top">
     <!-- 1. Header -->
     <div class="header">
@@ -749,7 +803,7 @@
       </div>
     </div>
 
-    <!-- Icon-Only Footer Bar: Save + View Saved Files + Close App -->
+    <!-- Icon-Only Footer Bar: Save + PDF + View + Close -->
     <div class="footer-bar">
       <button class="btn-icon-action" id="saveBtn" onclick="saveAndDownloadReport()" title="Save Report">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -757,6 +811,14 @@
           <polyline points="17 21 17 13 7 13 7 21"></polyline>
           <polyline points="7 3 7 8 15 8"></polyline>
         </svg>
+      </button>
+
+      <button class="btn-icon-action pdf-btn" id="pdfActionBtn" onclick="openPdfChoiceModal()" title="Save or Share PDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+        <span style="font-size:8.5px; line-height:1;">PDF</span>
       </button>
 
       <button class="btn-icon-action secondary" id="viewFilesBtn" onclick="openSavedFilesModal()" title="View Saved Reports">
@@ -779,6 +841,35 @@
 
 <!-- Toast Banner -->
 <div class="toast-banner" id="toastBanner">Saved</div>
+
+<!-- PDF Action Choice Modal -->
+<div class="modal-backdrop" id="pdfChoiceModal" onclick="if(event.target===this) closePdfChoiceModal()">
+  <div class="modal-box" style="max-width: 340px;">
+    <div class="modal-head">
+      <span>PDF Options</span>
+      <button class="modal-close" onclick="closePdfChoiceModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="pdf-choice-grid">
+        <button class="choice-card-btn phone" onclick="executePdfAction(false)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Save in Phone</span>
+        </button>
+
+        <button class="choice-card-btn whatsapp" onclick="executePdfAction(true)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+          <span>Send to WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Saved Files Modal -->
 <div class="modal-backdrop" id="savedFilesModal" onclick="if(event.target===this) closeSavedFilesModal()">
@@ -819,7 +910,7 @@
     const el = document.getElementById("toastBanner");
     el.textContent = msg;
     el.classList.add("show");
-    setTimeout(() => el.classList.remove("show"), 2600);
+    setTimeout(() => el.classList.remove("show"), 2800);
   }
 
   // ==========================================
@@ -836,6 +927,170 @@
       return;
     }
     window.close();
+  }
+
+  // ==========================================
+  // PDF CHOICE MODAL & GENERATOR
+  // ==========================================
+  function openPdfChoiceModal() {
+    document.getElementById("pdfChoiceModal").classList.add("open");
+  }
+
+  function closePdfChoiceModal() {
+    document.getElementById("pdfChoiceModal").classList.remove("open");
+  }
+
+  function buildPDFDocument(inrToMyr, myrToInr, budgetINR, budgetMYR, totalMYR) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+
+    // Header
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, 210, 32, "F");
+
+    // India Flag Accent
+    doc.setFillColor(255, 153, 51);
+    doc.rect(14, 9, 12, 2.6, "F");
+    doc.setFillColor(255, 255, 255);
+    doc.rect(14, 11.6, 12, 2.6, "F");
+    doc.setFillColor(19, 136, 8);
+    doc.rect(14, 14.2, 12, 2.6, "F");
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.text("Daily Expense Report (India)", 30, 15);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(148, 163, 184);
+    doc.text(`Date: ${todayStr}  |  Rate: 1 INR = ${inrToMyr.toFixed(4)} MYR (1 MYR = ${myrToInr.toFixed(2)} INR)`, 14, 24);
+
+    // Budget & Totals Box
+    const remINR = budgetINR - totalINR;
+    const remMYR = budgetMYR - totalMYR;
+
+    doc.setFillColor(241, 245, 249);
+    doc.roundedRect(14, 38, 182, 24, 3, 3, "F");
+
+    doc.setTextColor(15, 23, 42);
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text("Starting Budget", 20, 46);
+    doc.text("Total Spent", 85, 46);
+    doc.text("Remaining Budget", 145, 46);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    doc.text(`INR ${budgetINR.toFixed(2)} (RM ${budgetMYR.toFixed(2)})`, 20, 54);
+    doc.setTextColor(37, 99, 235);
+    doc.setFont("helvetica", "bold");
+    doc.text(`INR ${totalINR.toFixed(2)} (RM ${totalMYR.toFixed(2)})`, 85, 54);
+
+    doc.setTextColor(remINR < 0 ? 220 : 22, remINR < 0 ? 38 : 163, remINR < 0 ? 38 : 74);
+    doc.text(`INR ${remINR.toFixed(2)} (RM ${remMYR.toFixed(2)})`, 145, 54);
+
+    // Table Header
+    let y = 72;
+    doc.setFillColor(37, 99, 235);
+    doc.rect(14, y, 182, 9, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text("#", 18, y + 6);
+    doc.text("Item Description", 28, y + 6);
+    doc.text("Amount (INR)", 135, y + 6, { align: "right" });
+    doc.text("Converted (MYR)", 190, y + 6, { align: "right" });
+
+    y += 14;
+    doc.setFont("helvetica", "normal");
+
+    if (expenseList.length === 0) {
+      doc.setTextColor(100, 116, 139);
+      doc.text("No expense items recorded.", 18, y);
+      y += 8;
+    } else {
+      expenseList.forEach((item, idx) => {
+        if (y > 270) {
+          doc.addPage();
+          y = 20;
+        }
+        if (idx % 2 === 1) {
+          doc.setFillColor(248, 250, 252);
+          doc.rect(14, y - 5, 182, 8, "F");
+        }
+        const conv = item.amount * inrToMyr;
+        doc.setTextColor(15, 23, 42);
+        doc.text(String(idx + 1), 18, y);
+        doc.text(String(item.category).substring(0, 45), 28, y);
+        doc.text(`INR ${item.amount.toFixed(2)}`, 135, y, { align: "right" });
+        doc.text(`RM ${conv.toFixed(2)}`, 190, y, { align: "right" });
+        y += 8;
+      });
+    }
+
+    y += 4;
+    doc.setDrawColor(203, 213, 225);
+    doc.line(14, y, 196, y);
+    y += 7;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.text("TOTAL", 28, y);
+    doc.text(`INR ${totalINR.toFixed(2)}`, 135, y, { align: "right" });
+    doc.text(`RM ${totalMYR.toFixed(2)}`, 190, y, { align: "right" });
+
+    return doc;
+  }
+
+  async function executePdfAction(shareToWhatsApp) {
+    closePdfChoiceModal();
+    manualSave();
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      alert("PDF engine loading, please try again.");
+      return;
+    }
+
+    const inrToMyr = getConversionRate();
+    const myrToInr = getReverseRate();
+    const budgetINR = parseFloat(document.getElementById("budgetInputINR").value) || 0;
+    const budgetMYR = parseFloat(document.getElementById("budgetInputMYR").value) || 0;
+    const totalMYR = totalINR * inrToMyr;
+
+    const doc = buildPDFDocument(inrToMyr, myrToInr, budgetINR, budgetMYR, totalMYR);
+    const pdfBase64 = doc.output("datauristring").split(",")[1];
+    const timestamp = new Date().toTimeString().slice(0, 5).replace(":", "");
+    const fileName = `Expenses_${todayStr.replace(/ /g, "_")}_${timestamp}.pdf`;
+
+    // 1. Native Android APK Bridge (handles both Phone Documents save & WhatsApp direct PDF share)
+    if (window.AndroidNative && typeof window.AndroidNative.handlePdf === "function") {
+      window.AndroidNative.handlePdf(fileName, pdfBase64, shareToWhatsApp);
+      return;
+    }
+
+    // 2. Browser / Web Share API fallback
+    const byteChars = atob(pdfBase64);
+    const byteNums = new Array(byteChars.length);
+    for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
+    const pdfBlob = new Blob([new Uint8Array(byteNums)], { type: "application/pdf" });
+
+    if (shareToWhatsApp && navigator.canShare) {
+      const file = new File([pdfBlob], fileName, { type: "application/pdf" });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: fileName });
+          return;
+        } catch (e) {}
+      }
+    }
+
+    const url = URL.createObjectURL(pdfBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${fileName}`);
   }
 
   // ==========================================
